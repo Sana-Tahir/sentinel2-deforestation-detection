@@ -1,0 +1,12 @@
+torch
+torchvision
+numpy
+rasterio
+matplotlib
+folium
+scikit-learn
+tqdm
+opencv-python
+pystac-client
+planetary-computer
+requests
