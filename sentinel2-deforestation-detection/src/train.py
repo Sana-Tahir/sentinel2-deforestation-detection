@@ -1,4 +1,3 @@
-
 import argparse
 import os
 import torch
@@ -42,6 +41,8 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--patience", type=int, default=6)
     parser.add_argument("--out", default="models/unet_best.pth")
+    parser.add_argument("--resume", action="store_true",
+                        help="continue from the last saved checkpoint")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -61,11 +62,21 @@ def main():
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     os.makedirs("outputs", exist_ok=True)
+    ckpt_path = args.out.replace(".pth", "_last.pth")
 
-    best_iou, bad_epochs = 0.0, 0
+    start_epoch, best_iou, bad_epochs = 1, 0.0, 0
     hist = {"train_loss": [], "val_loss": [], "val_iou": [], "val_dice": []}
 
-    for epoch in range(1, args.epochs + 1):
+    if args.resume and os.path.exists(ckpt_path):
+        ck = torch.load(ckpt_path, map_location=device, weights_only=False)
+        model.load_state_dict(ck["model"])
+        optimizer.load_state_dict(ck["optimizer"])
+        scheduler.load_state_dict(ck["scheduler"])
+        start_epoch, best_iou = ck["epoch"] + 1, ck["best_iou"]
+        bad_epochs, hist = ck["bad_epochs"], ck["hist"]
+        print(f"Resumed from epoch {ck['epoch']} (best IoU so far {best_iou:.3f})")
+
+    for epoch in range(start_epoch, args.epochs + 1):
         tr_loss, _, _ = run_epoch(model, train_dl, device, criterion, optimizer)
         va_loss, va_iou, va_dice = run_epoch(model, val_dl, device, criterion)
         scheduler.step(va_loss)
@@ -81,9 +92,15 @@ def main():
             print("   saved best model")
         else:
             bad_epochs += 1
-            if bad_epochs >= args.patience:
-                print("No improvement for a while, stopping early.")
-                break
+
+        # Save progress after every epoch, so a disconnect loses almost nothing
+        torch.save({"model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                    "scheduler": scheduler.state_dict(), "epoch": epoch,
+                    "best_iou": best_iou, "bad_epochs": bad_epochs, "hist": hist}, ckpt_path)
+
+        if bad_epochs >= args.patience:
+            print("No improvement for a while, stopping early.")
+            break
 
     fig, ax = plt.subplots(1, 2, figsize=(10, 4))
     ax[0].plot(hist["train_loss"], label="train"); ax[0].plot(hist["val_loss"], label="validation")
@@ -97,4 +114,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
