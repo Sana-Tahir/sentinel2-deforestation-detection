@@ -13,19 +13,23 @@ from src.predict import load_model, predict_proba, get_device
 
 RAW = "data/raw"
 OUT = "outputs"
-FOREST_HI = 0.6      # must be at least this sure it WAS forest
-FOREST_LO = 0.4      # and at most this sure it IS forest now
-MIN_PIXELS = 10      # ignore cleared patches smaller than this (0.1 ha)
+FOREST_HI = 0.6        # must be at least this sure it WAS forest
+FOREST_LO = 0.4        # and at most this sure it is not forest in the later year
+STAY_CLEARED = 0.5     # in every year after that it must still not be forest
+MIN_PIXELS = 100       # drop patches smaller than 1 ha (100 pixels of 10 m x 10 m)
+RAW_MIN_PIXELS = 10    # the old setting, used only for the "raw" comparison
 
 
-def find_loss(p_a, p_b, valid):
-    """Pixels that were forest in year A and are not forest in year B (regrowth is ignored)."""
+def find_loss(p_a, p_b, later, valid, min_pixels):
+    """Forest in year A, not forest in year B, and still not forest in every year in `later`."""
     loss = (p_a > FOREST_HI) & (p_b < FOREST_LO) & valid
+    for p in later:
+        loss &= (p < STAY_CLEARED)
     loss = ndimage.binary_opening(loss, structure=np.ones((3, 3)))
     labels, n = ndimage.label(loss)
     if n:
         sizes = ndimage.sum(loss, labels, range(1, n + 1))
-        loss = np.isin(labels, np.where(sizes >= MIN_PIXELS)[0] + 1)
+        loss = np.isin(labels, np.where(sizes >= min_pixels)[0] + 1)
     return loss
 
 
@@ -71,17 +75,32 @@ def main():
               f"({100 * ((probs[y] > 0.5) & valid).sum() / valid.sum():.1f}% of the area)")
 
     all_valid = np.logical_and.reduce([valids[y] for y in years])
-    pairs = [(years[i], years[i + 1]) for i in range(len(years) - 1)]
+
+    # (from, to, years that must stay cleared)
+    pairs = []
+    for i in range(len(years) - 1):
+        pairs.append((years[i], years[i + 1], years[i + 2:]))
     if len(years) > 2:
-        pairs.append((years[0], years[-1]))        # the whole period at once
+        pairs.append((years[0], years[-1], []))        # whole period, compared directly
 
     rows, losses = [], {}
-    for a, b in pairs:
-        loss = find_loss(probs[a], probs[b], all_valid)
+    print("\nForest loss (raw = old rule, confirmed = new rule):")
+    for a, b, later_years in pairs:
+        later = [probs[y] for y in later_years]
+        raw = find_loss(probs[a], probs[b], [], all_valid, RAW_MIN_PIXELS)
+        loss = find_loss(probs[a], probs[b], later, all_valid, MIN_PIXELS)
+        raw_ha = raw.sum() * pixel_m2 / 10000
         ha = loss.sum() * pixel_m2 / 10000
         losses[(a, b)] = loss
-        rows.append((a, b, round(float(ha), 1)))
-        print(f"Forest loss {a} -> {b}: {ha:.1f} ha")
+
+        if a == years[0] and b == years[-1]:
+            status = "direct comparison"
+        elif later_years:
+            status = "confirmed"
+        else:
+            status = "unconfirmed (no later year)"
+        rows.append((a, b, round(float(raw_ha), 1), round(float(ha), 1), status))
+        print(f"  {a} -> {b}: raw {raw_ha:7.1f} ha | now {ha:7.1f} ha | {status}")
 
         path = os.path.join(OUT, f"loss_{args.area}_{a}_{b}.tif")
         with rasterio.open(path, "w", driver="GTiff", height=h, width=w, count=1,
@@ -90,7 +109,7 @@ def main():
 
     with open(os.path.join(OUT, f"summary_{args.area}.csv"), "w", newline="") as f:
         wr = csv.writer(f)
-        wr.writerow(["from", "to", "loss_ha"])
+        wr.writerow(["from", "to", "raw_ha", "loss_ha", "status"])
         wr.writerows(rows)
 
     # Overview picture: row 1 = satellite, row 2 = forest, row 3 = loss
@@ -106,7 +125,7 @@ def main():
         a_.axis("off")
     plt.tight_layout()
     plt.savefig(os.path.join(OUT, f"overview_{args.area}.png"), dpi=100)
-    print(f"Saved outputs/overview_{args.area}.png and the loss maps")
+    print(f"\nSaved outputs/overview_{args.area}.png, the loss maps and summary_{args.area}.csv")
 
 
 if __name__ == "__main__":
