@@ -2,7 +2,7 @@
 
 Detects forest loss between years from free Sentinel-2 satellite images. A U-Net labels every pixel as forest or not forest, the years are compared, and the cleared areas are measured in hectares and drawn on an interactive map.
 
-<img width="500" height="300" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/7ac402b0-1815-4144-aafb-697b11cf51eb" />
+<img width="500" height="400" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/7ac402b0-1815-4144-aafb-697b11cf51eb" />
 
 
 
@@ -19,22 +19,20 @@ About **4,150 ha** of forest were cleared between 2021 and 2025 in a 49,000 ha s
 | 2023 to 2024 | 669 | confirmed |
 | 2024 to 2025 | 887 | unconfirmed, no later year |
 | **2021 to 2025** | **4,146** | direct comparison, most reliable |
+<img width="900" height="700" alt="overview_para_novo_progresso" src="https://github.com/user-attachments/assets/54fdb3e6-18cf-42dc-a090-2ae649827dc5" />
 
-<img width="1000" height="7<img width="1650" height="1320" alt="data_preview" src="https://github.com/user-attachments/assets/9907d7ec-d535-4d6c-a6cb-9cab9be625c2" />
-00" alt="overview_para_novo_progresso" src="https://github.com/user-attachments/assets/30b6bd0e-ade1-4a06-bbf1-35298e2394bf" />
 *Top row: satellite image. Middle row: predicted forest (white). Bottom row: detected loss.*
 
 ## How it works
 
 ### 1. Satellite images
 One clear July to August image per year (2021 to 2025) for four areas in the Brazilian Amazon, with blue, green, red and near-infrared bands. The images come from Sentinel-2. The same season is used every year, so dry leaves are not mistaken for forest loss.
-
-DROP data_preview.png HERE
+<img width="1000" height="900" alt="data_preview" src="https://github.com/user-attachments/assets/d34c6b8a-3e90-4bbd-9257-8f6047b7b0b5" />
 
 ### 2. Forest labels
 The 2021 images are paired with forest masks made from the ESA WorldCover land-cover map (white is forest). Images and masks are cut into 1,024 tiles of 256 x 256 pixels.
+<img width="500" height="1000" alt="mask_preview" src="https://github.com/user-attachments/assets/67f894a1-0997-47da-9633-85d82fac9edf" />
 
-DROP mask_preview.png HERE
 
 ### 3. U-Net
 A U-Net with 7.8 million parameters learns to label each pixel. It was trained on 768 tiles from three areas and tested on 256 tiles from a fourth area it never saw: **IoU 0.86, Dice 0.92**.
