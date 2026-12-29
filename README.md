@@ -31,6 +31,8 @@ One clear July to August image per year (2021 to 2025) for four areas in the Bra
 
 ### 2. Forest labels
 The 2021 images are paired with forest masks made from the ESA WorldCover land-cover map (white is forest). Images and masks are cut into 1,024 tiles of 256 x 256 pixels.
+
+
 <img width="500" height="1000" alt="mask_preview" src="https://github.com/user-attachments/assets/67f894a1-0997-47da-9633-85d82fac9edf" />
 
 
