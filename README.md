@@ -2,7 +2,7 @@
 
 Detects forest loss between years from free Sentinel-2 satellite images. A U-Net labels every pixel as forest or not forest, the years are compared, and the cleared areas are measured in hectares and drawn on an interactive map.
 
-<img width="200" height="300" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/7ac402b0-1815-4144-aafb-697b11cf51eb" />
+<img width="200" height="500" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/7ac402b0-1815-4144-aafb-697b11cf51eb" />
 
 
 
@@ -20,8 +20,7 @@ About **4,150 ha** of forest were cleared between 2021 and 2025 in a 49,000 ha s
 | 2024 to 2025 | 887 | unconfirmed, no later year |
 | **2021 to 2025** | **4,146** | direct comparison, most reliable |
 
-DROP overview_para_novo_progresso.png HERE
-
+<img width="1500" height="900" alt="overview_para_novo_progresso" src="https://github.com/user-attachments/assets/30b6bd0e-ade1-4a06-bbf1-35298e2394bf" />
 *Top row: satellite image. Middle row: predicted forest (white). Bottom row: detected loss.*
 
 ## How it works
