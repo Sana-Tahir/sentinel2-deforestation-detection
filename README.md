@@ -2,7 +2,7 @@
 
 Detects forest loss between years from free Sentinel-2 satellite images. A U-Net labels every pixel as forest or not forest, the years are compared, and the cleared areas are measured in hectares and drawn on an interactive map.
 
-<img width="990" height="1034" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/7ac402b0-1815-4144-aafb-697b11cf51eb" />
+<img width="200" height="300" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/7ac402b0-1815-4144-aafb-697b11cf51eb" />
 
 
 
