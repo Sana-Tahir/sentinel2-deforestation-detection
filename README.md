@@ -2,7 +2,7 @@
 
 Detects forest loss between years from free Sentinel-2 satellite images. A U-Net labels every pixel as forest or not forest, the years are compared, and the cleared areas are measured in hectares and drawn on an interactive map.
 
-<img width="200" height="500" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/7ac402b0-1815-4144-aafb-697b11cf51eb" />
+<img width="500" height="300" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/7ac402b0-1815-4144-aafb-697b11cf51eb" />
 
 
 
@@ -20,7 +20,8 @@ About **4,150 ha** of forest were cleared between 2021 and 2025 in a 49,000 ha s
 | 2024 to 2025 | 887 | unconfirmed, no later year |
 | **2021 to 2025** | **4,146** | direct comparison, most reliable |
 
-<img width="1500" height="900" alt="overview_para_novo_progresso" src="https://github.com/user-attachments/assets/30b6bd0e-ade1-4a06-bbf1-35298e2394bf" />
+<img width="1000" height="7<img width="1650" height="1320" alt="data_preview" src="https://github.com/user-attachments/assets/9907d7ec-d535-4d6c-a6cb-9cab9be625c2" />
+00" alt="overview_para_novo_progresso" src="https://github.com/user-attachments/assets/30b6bd0e-ade1-4a06-bbf1-35298e2394bf" />
 *Top row: satellite image. Middle row: predicted forest (white). Bottom row: detected loss.*
 
 ## How it works
@@ -90,4 +91,4 @@ Python, PyTorch, rasterio, Folium, SciPy, Microsoft Planetary Computer
 
 ## Credits
 
-Contains modified Copernicus Sentinel-2 data (2021 to 2025), accessed through Microsoft Planetary Computer. Forest labels: ESA WorldCover 2021 (CC BY 4.0). Map background: Esri World Imagery.<img width="990" height="1034" alt="map_loss_by_period" src="https://github.com/user-attachments/assets/8a0a3ae2-5cdd-4671-9688-1871077020dc" />
+Contains modified Copernicus Sentinel-2 data (2021 to 2025), accessed through Microsoft Planetary Computer. Forest labels: ESA WorldCover 2021 (CC BY 4.0). Map background: Esri World Imagery." 
