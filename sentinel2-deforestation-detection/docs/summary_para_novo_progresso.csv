@@ -1,0 +1,6 @@
+from,to,raw_ha,loss_ha,status
+2021,2022,1048.5,712.2,confirmed
+2022,2023,2048.7,1382.8,confirmed
+2023,2024,1029.6,669.3,confirmed
+2024,2025,1087.4,887.1,unconfirmed (no later year)
+2021,2025,4357.0,4145.6,direct comparison
